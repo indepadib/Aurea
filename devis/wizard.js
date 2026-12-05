@@ -42,6 +42,13 @@ function track(stage){
   body:JSON.stringify({stage,segment,source:metricSource.slice(0,70)})}).catch(()=>{});
 }
 const sourceType=String(params.get("type")||"").toLowerCase();
+const zenataOffer=byId("zenataHomeOffer");
+const isZenataHomeCampaign=sourceType==="home" &&
+ params.get("utm_campaign")==="aurea_zenata_fin_annee" &&
+ Date.now()<Date.parse("2027-01-01T00:00:00+01:00");
+function syncOffer(){
+ zenataOffer.hidden=!isZenataHomeCampaign || choice!=="home" || stage==="success";
+}
 let choice=serviceConfigs[sourceType]?sourceType:"";
 let stage=1,submitting=false;
 const steps={1:byId("step1"),2:byId("step2"),3:byId("step3"),success:byId("stepSuccess")};
@@ -56,7 +63,7 @@ const todayLocal=()=>{
 };
 byId("date_souhaitee").min=todayLocal();
 const renderStage=(value)=>{
- stage=value;renderError("");
+ stage=value;renderError("");syncOffer();
  Object.entries(steps).forEach(([key,node])=>{
   const show=String(value)===key;node.hidden=!show;
   node.classList.toggle("active",show);
@@ -80,7 +87,7 @@ function escapeText(v){
 }
 function chooseService(type,advance=true){
  if(!serviceConfigs[type])return;
- choice=type;
+ choice=type;syncOffer();
  const cfg=serviceConfigs[type];
  form.elements.profil.value=cfg.profil;form.elements.service.value=cfg.service;form.elements.parcours.value=type;
  document.querySelectorAll("[data-type]").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.type===type)));
