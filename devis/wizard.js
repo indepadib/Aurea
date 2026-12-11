@@ -126,19 +126,25 @@ byId("step3").addEventListener("input",event=>{
   contactStarted=true;track("contact");
  }
 });
-byId("preference_contact").addEventListener("change",()=>{
+const syncPreferredContact=()=>{
  const useEmail=form.elements.preference_contact.value==="Email";
  form.elements.email.required=useEmail;
- byId("email").closest(".field").querySelector("label").textContent=useEmail?"Adresse email *":"Adresse email";
-});
+ form.elements.telephone.required=!useEmail;
+ byId("email").closest(".field").querySelector("label").textContent=useEmail?"Adresse email *":"Adresse email (facultative)";
+ byId("telephone").closest(".field").querySelector("label").textContent=useEmail?"Téléphone (facultatif)":"Téléphone *";
+};
+byId("preference_contact").addEventListener("change",syncPreferredContact);
+syncPreferredContact();
 form.addEventListener("submit",async e=>{
  e.preventDefault();if(submitting||stage!==3)return;
  if(!choice)return renderStage(1);
  if(!form.elements.nom.value.trim() || form.elements.nom.value.trim().length<2)return renderError("Indiquez votre nom ou le nom de votre entreprise.");
- const normalizedPhone=String(form.elements.telephone.value||"").replace(/[^\d]/g,"");
- if(normalizedPhone.length<9||normalizedPhone.length>15)return renderError("Vérifiez le numéro de téléphone.");
+ const useEmail=form.elements.preference_contact.value==="Email";
+ const rawPhone=String(form.elements.telephone.value||"").trim();
+ const normalizedPhone=rawPhone.replace(/[^\d]/g,"");
+ if((!useEmail||rawPhone)&&(normalizedPhone.length<9||normalizedPhone.length>15))return renderError("Vérifiez le numéro de téléphone.");
  if(form.elements.email.value&&!form.elements.email.checkValidity())return renderError("L'adresse email semble invalide.");
- if(form.elements.preference_contact.value==="Email"&&!form.elements.email.value.trim())return renderError("Précisez votre email si vous préférez être recontacté par email.");
+ if(useEmail&&!form.elements.email.value.trim())return renderError("Précisez votre email si vous préférez être recontacté par email.");
  if(!form.elements.consentement_contact.checked)return renderError("Veuillez autoriser Auréa à vous répondre au sujet de votre demande.");
  if(!form.elements.request_id.value)form.elements.request_id.value=crypto?.randomUUID?.()||"";
  // Priority remains a service qualification detail, not an unverified SLA.

@@ -5,6 +5,7 @@ import {webcrypto} from "node:crypto";
 import {Window} from "happy-dom";
 
 test("real three-step browser-like quote flow sends one consented Netlify form", async()=>{
+ for(const preferred of ["WhatsApp","Email"]){
  const html=await readFile(new URL("../devis/index.html",import.meta.url),"utf8");
  const window=new Window({url:"https://aurea-services.netlify.app/devis/?type=hosts&utm_source=facebook&utm_campaign=black-friday"});
  window.document.write(html);
@@ -22,7 +23,7 @@ test("real three-step browser-like quote flow sends one consented Netlify form",
    if(String(url)==="/")submissions.push(new URLSearchParams(options.body));
    return {ok:true,json:async()=>({recorded:true})};
   };
-  await import("../devis/wizard.js?ui-smoke");
+  await import(`../devis/wizard.js?ui-smoke-${preferred}`);
   assert.equal(window.document.getElementById("step1").hidden,false);
   const button=window.document.querySelector('[data-type="hosts"]');
   button.click();
@@ -36,13 +37,22 @@ test("real three-step browser-like quote flow sends one consented Netlify form",
   window.document.getElementById("nextButton").click();
   assert.equal(window.document.getElementById("step3").hidden,false);
   form.elements.namedItem("nom").value="Prospect Test";
-  form.elements.namedItem("telephone").value="0612345678";
-  form.elements.namedItem("email").value="test@example.com";
+  const channel=form.elements.namedItem("preference_contact");
+  channel.value=preferred;
+  channel.dispatchEvent(new window.Event("change",{bubbles:true}));
+  const phone=form.elements.namedItem("telephone"),email=form.elements.namedItem("email");
+  assert.equal(phone.required,preferred==="WhatsApp");
+  assert.equal(email.required,preferred==="Email");
+  if(preferred==="WhatsApp")phone.value="0612345678";
+  if(preferred==="Email")email.value="test@example.com";
   form.elements.namedItem("consentement_contact").checked=true;
   form.dispatchEvent(new window.Event("submit",{bubbles:true,cancelable:true}));
   await new Promise(resolve=>setTimeout(resolve,20));
   assert.equal(submissions.length,1,"Netlify Form must be submitted only once");
   assert.equal(submissions[0].get("parcours"),"hosts");
+  assert.equal(submissions[0].get("preference_contact"),preferred);
+  assert.equal(submissions[0].get("telephone"),preferred==="Email"?"":"0612345678");
+  assert.equal(submissions[0].get("email"),preferred==="Email"?"test@example.com":"");
   assert.equal(submissions[0].get("ville"),"Zenata, Les Arènes");
   assert.equal(submissions[0].get("consentement_contact"),"on");
   assert.match(submissions[0].get("options")||"",/Ménage entre réservations/);
@@ -60,5 +70,6 @@ test("real three-step browser-like quote flow sends one consented Netlify form",
   globalThis.fetch=previous.fetch;
   Object.defineProperty(globalThis,"crypto",{configurable:true,writable:true,value:previous.crypto});
   window.close();
+ }
  }
 });

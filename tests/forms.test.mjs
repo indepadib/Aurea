@@ -38,3 +38,14 @@ test("different form attempts create different CRM leads even with identical det
 test("form mapping cannot turn an unrelated form into a CRM lead",()=>{
  assert.equal(mapFormSubmission({...raw,"form-name":"newsletter"}),null);
 });
+
+test("Email preference accepts email-only leads into the CRM but not without consent or a valid email",()=>{
+ const fixture={"form-name":"demande-devis",nom:"Prospect Test",parcours:"hosts",ville:"Zenata",
+  preference_contact:"Email",telephone:"",email:"test@example.com",consentement_contact:"on"};
+ const lead=mapFormSubmission(fixture);
+ assert.equal(lead?.data?.email,"test@example.com");
+ assert.equal(lead?.data?.phone,"");
+ assert.equal(lead?.data?.preferredContact,"Email");
+ for(const variant of [{email:"not-email"},{email:""},{consentement_contact:""},{telephone:"1"},{preference_contact:"WhatsApp"}])
+  assert.equal(mapFormSubmission({...fixture,...variant}),null);
+});
