@@ -1,0 +1,4 @@
+User-agent: *
+Disallow:
+
+Sitemap: https://aurea-services.netlify.app/sitemap.xml
