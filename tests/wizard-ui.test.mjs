@@ -5,9 +5,9 @@ import {webcrypto} from "node:crypto";
 import {Window} from "happy-dom";
 
 test("real three-step browser-like quote flow sends one consented Netlify form", async()=>{
- for(const preferred of ["WhatsApp","Email"]){
+ for(const [preferred,landing] of [["WhatsApp",""],["Email","hosts"],["Email","invalid"]]){
  const html=await readFile(new URL("../devis/index.html",import.meta.url),"utf8");
- const window=new Window({url:"https://aurea-services.netlify.app/devis/?type=hosts&utm_source=facebook&utm_campaign=black-friday"});
+ const window=new Window({url:"https://aurea-services.netlify.app/devis/?type="+landing+"&utm_source=facebook&utm_campaign=black-friday"});
  window.document.write(html);
  const previous={window:globalThis.window,document:globalThis.document,location:globalThis.location,Option:globalThis.Option,FormData:globalThis.FormData,fetch:globalThis.fetch,crypto:globalThis.crypto};
  const submissions=[],events=[];
@@ -23,7 +23,12 @@ test("real three-step browser-like quote flow sends one consented Netlify form",
    if(String(url)==="/")submissions.push(new URLSearchParams(options.body));
    return {ok:true,json:async()=>({recorded:true})};
   };
-  await import(`../devis/wizard.js?ui-smoke-${preferred}`);
+  await import(`../devis/wizard.js?ui-smoke-${preferred}-${landing}`);
+  if(landing==="hosts"){
+   assert.equal(window.document.getElementById("step1").hidden,true);
+   assert.equal(window.document.getElementById("step2").hidden,false);
+   window.document.getElementById("backButton").click();
+  }
   assert.equal(window.document.getElementById("step1").hidden,false);
   const button=window.document.querySelector('[data-type="hosts"]');
   button.click();

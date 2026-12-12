@@ -163,5 +163,5 @@ form.addEventListener("submit",async e=>{
  }catch(err){renderError("L'envoi a échoué. Vérifiez votre connexion et réessayez, sans créer une deuxième demande.");}
  finally{submitting=false;send.disabled=false;send.textContent="Envoyer ma demande →";}
 });
-renderStage(1);
+renderStage(choice?2:1);
 track("vue");
