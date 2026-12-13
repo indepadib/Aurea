@@ -6,3 +6,5 @@
 .campaign-offer{margin:.25rem 0 1rem;padding:.875rem 1rem;border:1px solid #d2ddd5;border-radius:12px;background:#f0f6f1;color:#183b2d;font-size:.9rem;line-height:1.45}
 .campaign-offer strong{display:block;font-size:1rem}
 .campaign-offer p{margin:.25rem 0 0}
+
+.quote-details{border:1px solid #DDE7E1;border-radius:11px;background:white;margin:0 0 17px;padding:0 12px}.quote-details summary{min-height:44px;line-height:1.45;padding:11px 0;cursor:pointer;color:#304A55;font-weight:750}.quote-details summary small{font-weight:600;color:#5D737C;margin-left:7px}.quote-details[open] summary{margin-bottom:12px}.quote-details summary:focus-visible{outline:3px solid #72C9A7;outline-offset:2px}
