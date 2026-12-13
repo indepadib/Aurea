@@ -6,7 +6,7 @@ const root=resolve(import.meta.dirname,"..");
 const out=resolve(root,"dist");
 await rm(out,{recursive:true,force:true});
 await mkdir(out,{recursive:true});
-for(const filename of ["index.html","forms.html","robots.txt","sitemap.xml"]){
+for(const filename of ["index.html","forms.html","robots.txt","sitemap.xml","googlee20c624f0f16deb1.html"]){
   await copyFile(resolve(root,filename),resolve(out,filename));
 }
 await cp(resolve(root,"assets"),resolve(out,"assets"),{recursive:true,force:true});
