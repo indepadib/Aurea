@@ -34,12 +34,26 @@ test("real three-step browser-like quote flow sends one consented Netlify form",
   button.click();
   assert.equal(window.document.getElementById("step2").hidden,false);
   const form=window.document.getElementById("quoteWizard");
-  form.elements.namedItem("ville").value="Zenata, Les Arènes";
+  const locationField=form.elements.namedItem("ville");
+  assert.equal(locationField.getAttribute("enterkeyhint"),"next");
+  const enterLocation=(isComposing=false)=>locationField.dispatchEvent(new window.KeyboardEvent("keydown",{key:"Enter",isComposing,bubbles:true,cancelable:true}));
+  if(landing==="hosts"){
+   enterLocation();
+   assert.equal(window.document.getElementById("step2").hidden,false);
+   assert.match(window.document.getElementById("wizardError").textContent,/Précisez la ville/);
+   assert.equal(submissions.length,0);
+  }
+  locationField.value="Zenata, Les Arènes";
   form.elements.namedItem("volume").value="2 studios";
   const boxes=window.document.querySelectorAll(".service-option");
   assert.ok(boxes.length>=3);
   boxes[0].checked=true;
-  window.document.getElementById("nextButton").click();
+  if(landing==="hosts"){
+   enterLocation(true);
+   assert.equal(window.document.getElementById("step2").hidden,false);
+   enterLocation();
+  }else window.document.getElementById("nextButton").click();
+  assert.equal(submissions.length,0,"Continuing to contact must not submit a form");
   assert.equal(window.document.getElementById("step3").hidden,false);
   form.elements.namedItem("nom").value="Prospect Test";
   const channel=form.elements.namedItem("preference_contact");
