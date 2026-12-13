@@ -64,6 +64,7 @@ const todayLocal=()=>{
 byId("date_souhaitee").min=todayLocal();
 const renderStage=(value)=>{
  stage=value;renderError("");syncOffer();
+ byId("wizardTitle").textContent=value!==1&&value!=="success"&&choice==="home"?"Votre devis ménage à domicile":"Parlons de votre besoin.";
  Object.entries(steps).forEach(([key,node])=>{
   const show=String(value)===key;node.hidden=!show;
   node.classList.toggle("active",show);
