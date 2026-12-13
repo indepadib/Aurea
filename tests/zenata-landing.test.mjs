@@ -16,7 +16,10 @@ test("la vitrine et le sitemap exposent la page locale sans retirer le devis dir
  assert.ok(homepage.includes('href="'+route+'"'));
  assert.match(homepage,/service-hosts">Demander un ménage ponctuel/);
  assert.match(build,/"menage-airbnb-zenata"/);
- assert.doesNotMatch(landing,/<script|<iframe|<form/);
+ assert.doesNotMatch(landing.replace('<script src="/assets/campaign-navigation.js" defer></script>', ''),/<script|<iframe|<form/);
+ const navigation=await file("assets/campaign-navigation.js");
+ assert.doesNotMatch(navigation,/\b(fetch|sendBeacon|localStorage|sessionStorage|cookie)\b/);
+ assert.doesNotMatch(navigation,/aurea_zenata_fin_annee/);
  assert.match(landing,/@media\(max-width:42rem\)\{\.grid\{grid-template-columns:1fr/);
 });
 

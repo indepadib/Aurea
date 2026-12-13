@@ -60,6 +60,8 @@
     <h3 id="detailsTitle">Quelques détails utiles.</h3>
     <p class="step-intro" id="detailsDescription">Ces éléments nous aident à préparer une proposition pertinente.</p>
     <div class="field"><label for="ville">Ville et résidence / quartier <span>*</span></label><input id="ville" name="ville" type="text" required autocomplete="address-level2" placeholder="Ex. Résidence à Zenata"></div>
+    <details class="quote-details">
+     <summary>Ajouter des détails au devis <small>Facultatif</small></summary>
     <div class="fieldrow">
      <div class="field"><label for="volume" id="volumeLabel">Type et nombre de logements</label><input name="volume" id="volume" type="text" placeholder="Ex. 2 appartements T2"></div>
      <div class="field"><label for="frequence" id="frequencyLabel">Fréquence souhaitée</label><select id="frequence" name="frequence"></select></div>
@@ -70,6 +72,7 @@
      <div class="field"><label for="preferedChannelPreview">Votre priorité</label><select id="preferedChannelPreview" aria-label="Priorité"><option value="Qualité de service">Qualité de service</option><option value="Réactivité">Réactivité / délais</option><option value="Récurrence">Suivi régulier</option><option value="Optimisation des coûts">Optimisation des coûts</option></select></div>
     </div>
     <div class="field"><label for="message">Précisions à nous transmettre (facultatif)</label><textarea id="message" name="message" rows="3" maxlength="1700" placeholder="Décrivez les contraintes, les horaires ou les équipements..."></textarea></div>
+    </details>
     <p id="securityNote" class="regulatory-note" hidden>Le gardiennage ne peut être engagé qu'après vérification des autorisations applicables. Ce formulaire constitue une demande d'étude, pas une réservation.</p>
    </section>
    <section class="step" id="step3" data-step="3" aria-labelledby="contactTitle" hidden>
