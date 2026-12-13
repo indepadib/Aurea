@@ -120,6 +120,11 @@ next.addEventListener("click",()=>{
   track("besoin");renderStage(3);
  }
 });
+byId("ville").addEventListener("keydown",event=>{
+ if(stage!==2||event.key!=="Enter"||event.isComposing||event.keyCode===229)return;
+ event.preventDefault();
+ next.click();
+});
 back.addEventListener("click",()=>renderStage(Math.max(1,stage-1)));
 let contactStarted=false;
 byId("step3").addEventListener("input",event=>{
